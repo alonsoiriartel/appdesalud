@@ -8,6 +8,7 @@ import {
 import { useSolicitud } from '../../lib/hooks';
 import { IconoServicio } from '../../componentes/Iconos';
 import { Aviso, Cargando, Volver } from '../../componentes/Comunes';
+import { notificar } from '../../lib/dialogos';
 
 /** Pantalla de pago (Figma: "Pago"). Hoy en modo simulado. */
 export default function Pago() {
@@ -43,6 +44,7 @@ export default function Pago() {
     setPagando(true);
     try {
       await pasarela.pagar(id!, pasarela.pideTarjeta ? { numero, vencimiento: venc, cvv } : undefined);
+      notificar('Pago realizado. Buscando especialista...');
       navegar(`/atencion/${id}`, { replace: true });
     } catch (err) {
       setError(mensajeError(err));

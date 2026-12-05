@@ -5,7 +5,7 @@ import { supabase } from '../../lib/supabase';
 import { clp, fecha } from '../../lib/formato';
 import { ESTADOS_ACTIVOS, SELECT_SOLICITUD, TEXTO_ESTADO, type Solicitud } from '../../lib/tipos';
 import { useSesion } from '../../contexto/Sesion';
-import { Cargando, NavInferior } from '../../componentes/Comunes';
+import { Esqueleto, NavInferior } from '../../componentes/Comunes';
 
 /** Historial de atenciones (Figma: "Mi actividad"). */
 export default function Actividad() {
@@ -29,7 +29,7 @@ export default function Actividad() {
     <>
       <div className="pantalla" style={{ paddingTop: 113 }}>
         <h1 className="titulo-xl" style={{ marginBottom: 40 }}>{perfil?.rol === 'especialista' ? 'Historial' : 'Mi Actividad'}</h1>
-        {!lista ? <Cargando /> : lista.length === 0 ? (
+        {!lista ? <Esqueleto filas={4} /> : lista.length === 0 ? (
           <p className="subtitulo">Aún no tienes atenciones registradas.</p>
         ) : (
           <div className="lista-tarjetas">

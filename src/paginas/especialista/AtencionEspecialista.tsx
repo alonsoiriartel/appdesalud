@@ -12,6 +12,7 @@ import { Carnet } from './Carnet';
 import { Avatar } from '../../componentes/Avatar';
 import { useFotoUrl } from '../../lib/fotos';
 import { useSesion } from '../../contexto/Sesion';
+import { confirmar, notificar } from '../../lib/dialogos';
 
 const SIGUIENTE: Record<string, string> = {
   aceptada: 'Voy en camino',
@@ -68,11 +69,12 @@ export default function AtencionEspecialista() {
     setOcupado(true); setError('');
     const { error } = await supabase.rpc('avanzar_estado', { p_solicitud_id: solicitud!.id });
     setOcupado(false);
-    if (error) setError(mensajeError(error)); else recargar();
+    if (error) setError(mensajeError(error));
+    else { notificar(solicitud!.estado === 'aceptada' ? 'El paciente sabe que vas en camino' : 'Atención iniciada'); recargar(); }
   }
 
   async function liberar() {
-    if (!window.confirm('¿Liberar esta solicitud? Volverá a quedar disponible para otro especialista.')) return;
+    if (!(await confirmar({ titulo: '¿Liberar esta solicitud?', mensaje: 'Volverá a quedar disponible para otro especialista.', aceptar: 'Liberar', peligro: true }))) return;
     const { error } = await supabase.rpc('cancelar_solicitud', { p_solicitud_id: solicitud!.id });
     if (error) setError(mensajeError(error)); else navegar('/', { replace: true });
   }

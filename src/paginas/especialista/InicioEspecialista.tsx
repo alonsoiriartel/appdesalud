@@ -13,6 +13,7 @@ import { Aviso, Modal, NavInferior, llamarSOS } from '../../componentes/Comunes'
 import { Carnet } from './Carnet';
 import { Avatar, REQUISITOS_FOTO, SubirFoto } from '../../componentes/Avatar';
 import { useFotoUrl } from '../../lib/fotos';
+import { notificar, vibrar } from '../../lib/dialogos';
 
 /** Inicio del especialista (Figma: "Mapa especialista 1" y aviso "Nuevo paciente"). */
 export default function InicioEspecialista() {
@@ -74,6 +75,8 @@ export default function InicioEspecialista() {
   const destinoActual = actual?.lat != null && actual?.lng != null ? { lat: actual.lat, lng: actual.lng } : null;
   const ruta = useRuta(destinoActual ? yo : null, destinoActual);
   const miFoto = useFotoUrl(perfil?.avatar_url);
+  // Vibración al llegar una nueva solicitud
+  useEffect(() => { if (actual?.id) vibrar('medio'); }, [actual?.id]);
   const sinFoto = !perfil?.avatar_url;
 
   async function cambiarDisponible() {
@@ -91,6 +94,7 @@ export default function InicioEspecialista() {
     const { error } = await supabase.rpc('aceptar_solicitud', { p_solicitud_id: actual.id });
     setAceptando(false);
     if (error) { setError(mensajeError(error)); cargarPendientes(); return; }
+    notificar('Servicio aceptado');
     navegar(`/atencion-especialista/${actual.id}`);
   }
 

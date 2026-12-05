@@ -1,4 +1,5 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { CapaDialogos } from './lib/dialogos';
 import { ProveedorSesion, useSesion } from './contexto/Sesion';
 import { Cargando } from './componentes/Comunes';
 import InicioSesion from './paginas/auth/InicioSesion';
@@ -106,13 +107,24 @@ function Rutas() {
   );
 }
 
+/** Cada cambio de pantalla aparece con un fundido suave. */
+function ConTransicion() {
+  const ubicacion = useLocation();
+  return (
+    <div className="transicion-pantalla" key={ubicacion.pathname}>
+      <Rutas />
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <ProveedorSesion>
         <div className="app">
-          <Rutas />
+          <ConTransicion />
         </div>
+        <CapaDialogos />
       </ProveedorSesion>
     </BrowserRouter>
   );

@@ -239,6 +239,11 @@ textarea.campo { height: auto; min-height: 72px; border-radius: 18px; padding: 1
   width: 50px; height: 50px; border-radius: 50%; background: var(--azul-nav); color: #fff;
   display: flex; align-items: center; justify-content: center; font-size: 30px; box-shadow: 0 2px 8px rgba(0,0,0,.3);
 }
+.marcador-persona {
+  width: 50px; height: 50px; border-radius: 50%; background: #fff; border: 3px solid var(--azul-nav);
+  display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--azul-nav);
+  font-size: 15px; box-shadow: 0 2px 8px rgba(0,0,0,.3);
+}
 .marcador-persona img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .marcador-punto { width: 8px; height: 8px; border-radius: 50%; background: var(--azul-nav); margin: 3px auto 0; }
 
@@ -288,3 +293,99 @@ textarea.campo { height: auto; min-height: 72px; border-radius: 18px; padding: 1
 @keyframes pulso { 50% { transform: scale(1.08); opacity: .85; } }
 
 .oculto-impresion {}
+
+/* ==========================================================
+   Fluidez: transiciones, respuesta al toque y animaciones
+   ========================================================== */
+html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+button, a, .tarjeta-servicio { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+
+/* Respuesta al toque en botones y tarjetas */
+.boton, .boton-mini, .boton-texto, .boton-icono, .boton-mapa, .centrar-ubicacion, .selector-boton, .tarjeta-servicio, .subida {
+  transition: transform .14s ease, box-shadow .2s ease, background-color .2s ease, opacity .2s ease, filter .2s ease;
+}
+.boton:not(:disabled):active, .boton-mini:active, .boton-mapa:active, .centrar-ubicacion:active, .selector-boton:active { transform: scale(.96); }
+.tarjeta-servicio:not(:disabled):active, .subida:active { transform: scale(.98); box-shadow: 0 4px 8px rgba(0,0,0,.18); }
+.boton-texto:active, .boton-icono:active { opacity: .6; }
+@media (hover: hover) {
+  .boton:not(:disabled):hover, .boton-mini:hover { filter: brightness(1.12); }
+  .tarjeta-servicio:not(:disabled):hover { box-shadow: 0 10px 18px rgba(0,0,0,.24); transform: translateY(-1px); }
+}
+.tarjeta-servicio:disabled { opacity: .55; cursor: default; }
+.boton:focus-visible, .boton-mini:focus-visible, .tarjeta-servicio:focus-visible, .campo:focus-visible { outline: 3px solid rgba(41,98,255,.45); outline-offset: 2px; }
+.campo { transition: box-shadow .2s ease, background-color .2s ease; }
+.campo:focus { background: #e4e4e4; }
+
+/* Aparición suave de cada pantalla (solo opacidad, para no afectar los mapas fijos) */
+.transicion-pantalla { animation: aparecer .28s ease both; }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+
+/* Entrada escalonada de listas y tarjetas */
+.lista-tarjetas > * { animation: subir .38s cubic-bezier(.2,.8,.2,1) both; }
+.lista-tarjetas > *:nth-child(2) { animation-delay: .05s; }
+.lista-tarjetas > *:nth-child(3) { animation-delay: .1s; }
+.lista-tarjetas > *:nth-child(4) { animation-delay: .15s; }
+.lista-tarjetas > *:nth-child(n+5) { animation-delay: .2s; }
+.tarjeta-panel, .tarjeta { animation: subir .38s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes subir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Paneles inferiores sobre el mapa */
+.panel-mapa { animation: deslizar .42s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes deslizar { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+
+/* Menú desplegable */
+.selector-lista { animation: desplegar .18s ease-out both; transform-origin: top; border-radius: 0 0 14px 14px; overflow: hidden; }
+@keyframes desplegar { from { opacity: 0; transform: scaleY(.9); } to { opacity: 1; transform: none; } }
+.selector-boton svg { transition: transform .2s ease; }
+.selector-boton[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+/* Modales */
+.fondo-modal { animation: aparecer .2s ease both; }
+.modal { animation: emerger .26s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes emerger { from { opacity: 0; transform: scale(.9) translateY(10px); } to { opacity: 1; transform: none; } }
+.dialogo { padding: 30px 26px 20px; }
+
+/* Avisos flotantes (toasts) */
+.avisos { position: fixed; left: 50%; transform: translateX(-50%); top: calc(16px + env(safe-area-inset-top)); z-index: 2000;
+  display: flex; flex-direction: column; gap: 8px; width: calc(100% - 32px); max-width: 398px; pointer-events: none; }
+.aviso-flotante { border-radius: 16px; padding: 12px 16px; font-size: 14px; font-weight: 500; color: #fff; background: #263238;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25); animation: bajar .3s cubic-bezier(.2,.8,.2,1) both, desvanecer .4s ease 2.8s both; }
+.aviso-flotante.ok { background: #00a344; }
+.aviso-flotante.error { background: #d32f2f; }
+@keyframes bajar { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
+@keyframes desvanecer { to { opacity: 0; transform: translateY(-8px); } }
+
+/* Esqueletos de carga */
+.esqueleto { border-radius: var(--radio-tarjeta); background: linear-gradient(90deg, #e9edf1 25%, #f6f8fa 50%, #e9edf1 75%);
+  background-size: 200% 100%; animation: brillo 1.3s ease-in-out infinite; }
+@keyframes brillo { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Ícono de estado: cambio animado */
+.estado-icono { transition: background-color .4s ease; animation: rebote .45s cubic-bezier(.2,.9,.3,1.3) both; }
+@keyframes rebote { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Línea de estados de la atención */
+.linea-estados { display: flex; justify-content: space-between; align-items: flex-start; margin: 4px 0 14px; position: relative; }
+.linea-estados::before { content: ''; position: absolute; left: 12px; right: 12px; top: 9px; height: 3px; background: #e0e0e0; border-radius: 3px; }
+.linea-estados .avance { position: absolute; left: 12px; top: 9px; height: 3px; background: var(--verde); border-radius: 3px; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.linea-estados .paso { position: relative; display: flex; flex-direction: column; align-items: center; width: 52px; font-size: 9.5px;
+  color: var(--texto-suave); text-align: center; line-height: 1.15; }
+.linea-estados .punto { width: 21px; height: 21px; border-radius: 50%; background: #e0e0e0; border: 3px solid #fff; margin-bottom: 4px;
+  transition: background-color .4s ease, transform .4s ease; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.linea-estados .paso.hecho .punto { background: var(--verde); }
+.linea-estados .paso.actual .punto { background: var(--azul); transform: scale(1.18); animation: pulso 1.6s ease-in-out infinite; }
+.linea-estados .paso.actual { color: var(--texto); font-weight: 600; }
+
+/* Barra inferior: indicador animado */
+.nav-inferior a { transition: color .2s ease, transform .15s ease; position: relative; }
+.nav-inferior a:active { transform: scale(.9); }
+.nav-inferior a.activo::after { content: ''; position: absolute; bottom: -6px; width: 5px; height: 5px; border-radius: 50%; background: var(--azul-nav); animation: rebote .3s ease both; }
+
+
+/* Burbujas del chat */
+.burbuja { animation: subir .22s ease both; }
+
+/* Respeta la preferencia de reducir movimiento del sistema */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

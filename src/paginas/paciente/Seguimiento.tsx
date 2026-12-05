@@ -8,6 +8,8 @@ import { usePerfil, useSolicitud } from '../../lib/hooks';
 import { IconoServicio } from '../../componentes/Iconos';
 import { Aviso, Cargando, Estrellas, Modal, Volver, llamarSOS } from '../../componentes/Comunes';
 import { Avatar } from '../../componentes/Avatar';
+import { confirmar, notificar, vibrar } from '../../lib/dialogos';
+import type { EstadoSolicitud } from '../../lib/tipos';
 
 /** Estado de la atención para el paciente (Figma: "Buscando especialista", "En camino", "Calificar"). */
 export default function Seguimiento() {
@@ -34,11 +36,11 @@ export default function Seguimiento() {
   const cancelada = solicitud.estado === 'cancelada';
 
   async function cancelar() {
-    if (!window.confirm('¿Desea cancelar la atención? El pago retenido será reembolsado.')) return;
+    if (!(await confirmar({ titulo: '¿Cancelar la atención?', mensaje: 'El pago retenido será reembolsado.', aceptar: 'Sí, cancelar', cancelar: 'No, continuar', peligro: true }))) return;
     setOcupado(true);
     const { error } = await supabase.rpc('cancelar_solicitud', { p_solicitud_id: solicitud!.id });
     setOcupado(false);
-    if (error) setError(mensajeError(error)); else recargar();
+    if (error) setError(mensajeError(error)); else { notificar('Atención cancelada. El pago será reembolsado.', 'info'); recargar(); }
   }
 
   async function enviarCalificacion() {
@@ -50,6 +52,7 @@ export default function Seguimiento() {
     setOcupado(false);
     if (error) { setError(mensajeError(error)); return; }
     setCalificar(false);
+    vibrar('exito');
     navegar(`/recibo/${solicitud!.id}`, { replace: true });
   }
 
@@ -75,7 +78,8 @@ export default function Seguimiento() {
         </div>
         <p className="centro semi" style={{ fontSize: 18, margin: '8px 0 0' }}>{TEXTO_ESTADO[solicitud.estado]}</p>
         {solicitud.pago && <p className="centro semi texto-pequeno" style={{ margin: 0 }}>{TEXTO_PAGO[solicitud.pago.estado]}</p>}
-        <hr className="separador" />
+        {!cancelada && <LineaEstados estado={solicitud.estado} />}
+        <hr className="separador" style={{ marginTop: 6 }} />
 
         {solicitud.estado === 'buscando' && (
           <p className="centro texto-pequeno texto-suave">Estamos contactando a especialistas verificados cerca de tu domicilio.</p>
@@ -137,6 +141,31 @@ export default function Seguimiento() {
           <button className="boton" onClick={() => setVerPerfil(false)}>Cerrar</button>
         </div>
       </Modal>
+    </div>
+  );
+}
+
+const PASOS: { estados: EstadoSolicitud[]; texto: string }[] = [
+  { estados: ['buscando'], texto: 'Buscando' },
+  { estados: ['aceptada'], texto: 'Asignado' },
+  { estados: ['en_camino'], texto: 'En camino' },
+  { estados: ['en_atencion'], texto: 'En atención' },
+  { estados: ['finalizada'], texto: 'Finalizado' },
+];
+
+/** Línea de progreso de la atención. */
+function LineaEstados({ estado }: { estado: EstadoSolicitud }) {
+  const actual = Math.max(0, PASOS.findIndex((p) => p.estados.includes(estado)));
+  const avance = (actual / (PASOS.length - 1)) * 100;
+  return (
+    <div className="linea-estados" aria-label={`Paso ${actual + 1} de ${PASOS.length}`}>
+      <div className="avance" style={{ width: `calc((100% - 24px) * ${avance / 100})` }} />
+      {PASOS.map((p, i) => (
+        <div key={p.texto} className={`paso ${i < actual ? 'hecho' : i === actual ? 'actual' : ''}`}>
+          <span className="punto" />
+          {p.texto}
+        </div>
+      ))}
     </div>
   );
 }

@@ -1,14 +1,14 @@
 import type { IconType } from 'react-icons';
 import {
-  MdAccessibilityNew, MdVisibility, MdPsychology,
+  MdHealing, MdAccessibilityNew, MdVisibility, MdPsychology,
   MdRestaurant, MdDirectionsWalk, MdLocalHospital, MdPregnantWoman,
 } from 'react-icons/md';
-import { FaStethoscope, FaSyringe, FaBandage } from 'react-icons/fa6';
+import { FaStethoscope, FaSyringe } from 'react-icons/fa6';
 
 /** Íconos de servicio (equivalentes a los del diseño en Figma). */
 const ICONOS: Record<string, IconType> = {
   inyeccion: FaSyringe,
-  curacion: FaBandage,
+  curacion: MdHealing,
   chequeo: FaStethoscope,
   matroneria: MdPregnantWoman,
   kine: MdAccessibilityNew,

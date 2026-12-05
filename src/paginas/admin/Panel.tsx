@@ -10,6 +10,7 @@ import { LISTA_ICONOS, IconoServicio } from '../../componentes/Iconos';
 import { Aviso, Cargando, NavInferior } from '../../componentes/Comunes';
 import { URL_RNPI } from '../especialista/Verificacion';
 import { Avatar } from '../../componentes/Avatar';
+import { confirmar, notificar } from '../../lib/dialogos';
 
 type Pestana = 'verificaciones' | 'servicios' | 'solicitudes' | 'configuracion';
 
@@ -87,9 +88,10 @@ function FichaEspecialista({ esp, alCambiar }: { esp: EspConPerfil; alCambiar: (
 
   async function revisar(aprobar: boolean) {
     if (!aprobar && !motivo.trim()) return setError('Indique el motivo del rechazo.');
-    if (aprobar && !window.confirm(`¿Confirma que verificó identidad, título y registro de ${nombreCompleto(esp.perfil)}?`)) return;
+    if (aprobar && !(await confirmar({ titulo: '¿Aprobar especialista?', mensaje: `Confirme que verificó la identidad, la foto, el título y el registro de ${nombreCompleto(esp.perfil)}.`, aceptar: 'Aprobar' }))) return;
     const { error } = await supabase.rpc('revisar_especialista', { p_especialista_id: esp.perfil_id, p_aprobar: aprobar, p_motivo: motivo });
-    if (error) setError(mensajeError(error)); else alCambiar();
+    if (error) setError(mensajeError(error));
+    else { notificar(aprobar ? 'Especialista aprobado' : 'Especialista rechazado', aprobar ? 'ok' : 'info'); alCambiar(); }
   }
 
   return (
@@ -151,7 +153,7 @@ function Servicios() {
 
   async function actualizar(id: number, cambios: Partial<Servicio>) {
     const { error } = await supabase.from('servicios').update(cambios).eq('id', id);
-    setAviso(error ? mensajeError(error) : 'Guardado');
+    if (error) setAviso(mensajeError(error)); else { setAviso(''); notificar('Precio guardado'); }
     cargar();
   }
 
@@ -160,7 +162,7 @@ function Servicios() {
     const { error } = await supabase.from('servicios').insert({
       categoria_id: Number(nuevo.categoria_id), nombre: nuevo.nombre.trim(), precio: Number(nuevo.precio), icono: nuevo.icono, orden: 99,
     });
-    setAviso(error ? mensajeError(error) : 'Servicio creado');
+    if (error) setAviso(mensajeError(error)); else { setAviso(''); notificar('Servicio creado'); }
     if (!error) setNuevo({ categoria_id: '', nombre: '', precio: '', icono: 'salud' });
     cargar();
   }

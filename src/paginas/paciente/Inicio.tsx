@@ -6,7 +6,7 @@ import { clp } from '../../lib/formato';
 import { ESTADOS_ACTIVOS, TEXTO_ESTADO, type Categoria, type Servicio, type Solicitud } from '../../lib/tipos';
 import { useSesion } from '../../contexto/Sesion';
 import { IconoServicio } from '../../componentes/Iconos';
-import { Cargando, NavInferior } from '../../componentes/Comunes';
+import { Esqueleto, NavInferior } from '../../componentes/Comunes';
 import { Avatar, REQUISITOS_FOTO, SubirFoto } from '../../componentes/Avatar';
 
 /** Menú del paciente: elegir tipo de servicio y prestación (Figma: "Menú paciente 1/2/3"). */
@@ -90,7 +90,7 @@ export default function InicioPaciente() {
           )}
         </div>
 
-        {cargando ? <Cargando /> : (
+        {cargando ? <Esqueleto /> : (
           <div className="lista-tarjetas">
             {categoriaId && lista.length === 0 && (
               <p className="subtitulo centro">No hay servicios disponibles en esta categoría por ahora.</p>

@@ -6,6 +6,7 @@ import {
 } from 'react-icons/md';
 import type { IconType } from 'react-icons';
 import { useSesion } from '../contexto/Sesion';
+import { confirmar, vibrar } from '../lib/dialogos';
 
 interface Pestana { a: string; texto: string; Icono: IconType }
 
@@ -39,7 +40,7 @@ export function NavInferior() {
   return (
     <nav className="nav-inferior" aria-label="Navegación principal">
       {pestanas.map(({ a, texto, Icono }) => (
-        <NavLink key={a} to={a} end={a === '/'} className={({ isActive }) => (isActive ? 'activo' : '')}>
+        <NavLink key={a} to={a} end={a === '/'} onClick={() => vibrar('suave')} className={({ isActive }) => (isActive ? 'activo' : '')}>
           <Icono aria-hidden />
           <span>{texto}</span>
         </NavLink>
@@ -53,7 +54,7 @@ export function BotonCerrarSesion({ compacto }: { compacto?: boolean }) {
   const { cerrarSesion } = useSesion();
   const navegar = useNavigate();
   async function salir() {
-    if (!window.confirm('¿Desea cerrar la sesión?')) return;
+    if (!(await confirmar({ titulo: '¿Cerrar sesión?', aceptar: 'Cerrar sesión', peligro: true }))) return;
     await cerrarSesion();
     navegar('/', { replace: true });
   }
@@ -118,8 +119,23 @@ export function Estrellas({ valor, cambiar }: { valor: number; cambiar?: (n: num
 /** Número de emergencias SAMU en Chile */
 export const TELEFONO_SAMU = '131';
 
-export function llamarSOS() {
-  if (window.confirm('¿Llamar al SAMU (131) por una emergencia médica?')) {
-    window.location.href = `tel:${TELEFONO_SAMU}`;
-  }
+export async function llamarSOS() {
+  vibrar('medio');
+  const ok = await confirmar({
+    titulo: '¿Llamar al SAMU?',
+    mensaje: `Se marcará el ${TELEFONO_SAMU} para una emergencia médica.`,
+    aceptar: `Llamar al ${TELEFONO_SAMU}`, cancelar: 'No es una emergencia', peligro: true,
+  });
+  if (ok) window.location.href = `tel:${TELEFONO_SAMU}`;
+}
+
+/** Marcadores grises animados mientras cargan los datos (más fluido que un texto de espera). */
+export function Esqueleto({ filas = 3, alto = 100 }: { filas?: number; alto?: number }) {
+  return (
+    <div className="lista-tarjetas" aria-busy="true" aria-label="Cargando">
+      {Array.from({ length: filas }, (_, i) => (
+        <div key={i} className="esqueleto" style={{ height: alto, animationDelay: `${i * 0.12}s` }} />
+      ))}
+    </div>
+  );
 }
